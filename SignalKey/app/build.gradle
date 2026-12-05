@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    // namespace 故意不写：AGP 7.x 会沿用 AndroidManifest.xml 里的 package="com.ju.signalkey"，
+    // 这样同一份清单既能给 Gradle 用，也能给下面的 aapt2 免 Gradle 脚本用。
+    compileSdk 30
+
+    defaultConfig {
+        applicationId "com.ju.signalkey"
+        minSdk 17
+        // 关键：必须 targetSdk 25。targetSdk >= 28 会启用 hidden-API 限制，
+        // 反射 com.jamdeo.tv.SourceManager / com.jamdeo.tv.service.handlers.TvNative 会被拦。
+        targetSdk 25
+        versionCode 8
+        versionName "1.7"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+        release {
+            // 不发签名版就不必配置 keystore；release 用 debug key 也能装（同一台电视覆盖安装需同签名）
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-rules.pro'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+// 本工程没有任何第三方依赖：系统 jar / 服务全部靠反射，避免把 vendor 类打进 dex
+dependencies {
+}
